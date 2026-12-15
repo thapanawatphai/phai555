@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการร้านสะดวกซื้อ (Convenience Store POS)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- หน้าจอเข้าสู่ระบบ (Login Screen) -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>เข้าสู่ระบบจัดการร้านสะดวกซื้อ</h2>
+                <p>Convenience Store Management System (DFD Level 0)</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>รหัสพนักงาน / ชื่อผู้ใช้ (Username)</label>
+                    <input type="text" id="login-username" placeholder="เช่น cashier01 หรือ manager" required>
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน (Password)</label>
+                    <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน" required>
+                </div>
+                <p id="login-error" class="error-text hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</p>
+                <button type="submit" class="btn-primary">เข้าสู่ระบบ</button>
+            </form>
+            <div class="demo-accounts">
+                <strong>บัญชีทดสอบระบบ (ฐานข้อมูล D5):</strong>
+                <ul>
+                    <li><b>แคชเชียร์:</b> <code>cashier01</code> / รหัส: <code>1234</code></li>
+                    <li><b>ผู้จัดการร้าน:</b> <code>manager</code> / รหัส: <code>admin</code></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนเนื้อหาระบบหลัก (แสดงหลังล็อกอินสำเร็จ) -->
+    <div id="app-container" class="hidden">
+        <header>
+            <div class="header-inner">
+                <div>
+                    <h1>ระบบจัดการร้านสะดวกซื้อ (Convenience Store Management System)</h1>
+                    <p>จำลองการทำงานตาม DFD Level 0 พร้อมระบบฐานข้อมูล 5 ฐาน (D1 - D5)</p>
+                </div>
+                <div class="user-bar">
+                    <div class="user-info">
+                        <span id="current-user-name">พนักงาน</span>
+                        <small id="current-user-role">ตำแหน่ง</small>
+                    </div>
+                    <button class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="pos" onclick="openTab('pos', this)">1.0 ขายสินค้า (POS)</button>
+            <button class="tab-btn" data-tab="inventory" onclick="openTab('inventory', this)">2.0 คลังสินค้า (D1)</button>
+            <button class="tab-btn" data-tab="members" onclick="openTab('members', this)">3.0 สมาชิก (D3)</button>
+            <button class="tab-btn" data-tab="purchase" onclick="openTab('purchase', this)">4.0 สั่งซื้อ/รับของ (D4)</button>
+            <button class="tab-btn manager-only" data-tab="reports" onclick="openTab('reports', this)">5.0 รายงานผู้จัดการ (D2 & D5)</button>
+        </nav>
+
+        <main>
+            <!-- Process 1.0: ขายสินค้าและชำระเงิน -->
+            <section id="pos" class="tab-content active">
+                <h2>1.0 ขายสินค้าและชำระเงิน (Cashier & Customer)</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>เลือกสินค้า</h3>
+                        <div id="pos-product-list" class="product-grid"></div>
+                    </div>
+                    <div class="card">
+                        <h3>ตะกร้าสินค้า & ชำระเงิน</h3>
+                        <div class="form-group">
+                            <label>เบอร์โทรสมาชิก (สะสมแต้ม / รับส่วนลด 5%):</label>
+                            <input type="text" id="pos-member-phone" placeholder="เช่น 0812345678 (เว้นว่างได้)">
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 46%;">สินค้า</th>
+                                    <th style="width: 18%;">จำนวน</th>
+                                    <th style="width: 22%;">รวม</th>
+                                    <th style="width: 14%;">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-items"></tbody>
+                        </table>
+                        <div class="summary-box">
+                            <p><span>ยอดรวม:</span> <span><span id="cart-subtotal">0</span> บาท</span></p>
+                            <p><span>ส่วนลดสมาชิก (5%):</span> <span><span id="cart-discount">0</span> บาท</span></p>
+                            <h3><span>ยอดสุทธิ:</span> <span><span id="cart-total">0</span> บาท</span></h3>
+                        </div>
+                        <div class="form-group">
+                            <label>รับเงินสด (บาท):</label>
+                            <input type="number" id="cash-received" placeholder="ระบุจำนวนเงินที่รับ">
+                        </div>
+                        <button class="btn-primary" onclick="checkout()">ชำระเงิน & ออกใบเสร็จ</button>
+                        <div id="receipt-output" class="receipt hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Process 2.0: ตรวจสอบและจัดการสินค้าคงคลัง (ฐานข้อมูล D1) -->
+            <section id="inventory" class="tab-content">
+                <h2>2.0 จัดการสินค้าคงคลัง (ฐานข้อมูล D1: ข้อมูลสินค้า)</h2>
+                <div class="card">
+                    <h3>เพิ่มสินค้าใหม่เข้าระบบ</h3>
+                    <div class="form-row">
+                        <input type="text" id="prod-id" placeholder="รหัสสินค้า (เช่น P005)">
+                        <input type="text" id="prod-name" placeholder="ชื่อสินค้า">
+                        <input type="number" id="prod-price" placeholder="ราคาขาย (บาท)">
+                        <input type="number" id="prod-stock" placeholder="จำนวนสต็อก">
+                        <button class="btn-success" onclick="addProduct()">+ เพิ่มสินค้า</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>รายการสินค้าในคลัง (D1)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 14%;">รหัส</th>
+                                <th style="width: 36%;">ชื่อสินค้า</th>
+                                <th style="width: 15%;">ราคา</th>
+                                <th style="width: 13%;">คงเหลือ</th>
+                                <th style="width: 22%;">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Process 3.0: สมัครและสะสมแต้มสมาชิก (ฐานข้อมูล D3) -->
+            <section id="members" class="tab-content">
+                <h2>3.0 ระบบสมาชิก (ฐานข้อมูล D3: ข้อมูลสมาชิก)</h2>
+                <div class="card">
+                    <h3>สมัครสมาชิกใหม่</h3>
+                    <div class="form-row">
+                        <input type="text" id="mem-name" placeholder="ชื่อ-นามสกุล">
+                        <input type="text" id="mem-phone" placeholder="เบอร์โทรศัพท์ (ใช้สะสมแต้ม)">
+                        <button class="btn-success" onclick="addMember()">+ สมัครสมาชิก</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>รายชื่อสมาชิกทั้งหมด (D3)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">รหัสสมาชิก</th>
+                                <th style="width: 37%;">ชื่อ-นามสกุล</th>
+                                <th style="width: 25%;">เบอร์โทรศัพท์</th>
+                                <th style="width: 20%;">คะแนนสะสม</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Process 4.0: สั่งซื้อและรับสินค้า (ฐานข้อมูล D4) -->
+            <section id="purchase" class="tab-content">
+                <h2>4.0 สั่งซื้อและรับสินค้าจากซัพพลายเออร์ (ฐานข้อมูล D4)</h2>
+                <div class="card">
+                    <h3>สร้างใบสั่งซื้อ (PO) และรับสินค้าเข้าสต็อก</h3>
+                    <div class="form-row">
+                        <select id="po-product"></select>
+                        <input type="text" id="po-supplier" placeholder="ชื่อซัพพลายเออร์ (เช่น บจก. สยามค้าส่ง)">
+                        <input type="number" id="po-qty" placeholder="จำนวนที่สั่งซื้อ">
+                        <button class="btn-primary" style="width: auto;" onclick="createPO()">สั่งซื้อ & รับของเข้าคลัง</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>ประวัติการสั่งซื้อและรับสินค้า (D4)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">เลขที่ PO</th>
+                                <th style="width: 18%;">วันที่</th>
+                                <th style="width: 26%;">ซัพพลายเออร์</th>
+                                <th style="width: 26%;">สินค้า</th>
+                                <th style="width: 12%;">จำนวน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="po-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Process 5.0: จัดทำรายงานสรุปยอดขายและสต็อก (เฉพาะผู้จัดการร้าน) -->
+            <section id="reports" class="tab-content">
+                <h2>5.0 รายงานผู้จัดการร้าน (ฐานข้อมูล D2 & จัดการพนักงาน D5)</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>ยอดขายรวมทั้งหมด</h3><p id="rep-total-sales">0 บาท</p></div>
+                    <div class="stat-card"><h3>จำนวนบิลขาย</h3><p id="rep-total-bills">0 บิล</p></div>
+                    <div class="stat-card"><h3>สินค้าใกล้หมด (&lt; 10 ชิ้น)</h3><p id="rep-low-stock">0 รายการ</p></div>
+                </div>
+
+                <div class="card">
+                    <h3>ประวัติการขายและใบเสร็จ (D2)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 14%;">เลขที่ใบเสร็จ</th>
+                                <th style="width: 18%;">วันที่-เวลา</th>
+                                <th style="width: 18%;">พนักงานขาย</th>
+                                <th style="width: 16%;">ลูกค้า</th>
+                                <th style="width: 22%;">รายการ</th>
+                                <th style="width: 12%;">ยอดสุทธิ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- จัดการพนักงาน (ฐานข้อมูล D5) -->
+                <div class="card">
+                    <h3>จัดการบัญชีพนักงาน (ฐานข้อมูล D5: ข้อมูลพนักงาน)</h3>
+                    <div class="form-row" style="margin-bottom: 14px;">
+                        <input type="text" id="emp-name" placeholder="ชื่อ-นามสกุลพนักงาน">
+                        <input type="text" id="emp-user" placeholder="Username (เช่น cashier02)">
+                        <input type="text" id="emp-pass" placeholder="รหัสผ่าน">
+                        <select id="emp-role">
+                            <option value="Cashier">พนักงานขาย / แคชเชียร์ (Cashier)</option>
+                            <option value="Manager">ผู้จัดการร้าน (Store Manager)</option>
+                        </select>
+                        <button class="btn-success" onclick="addEmployee()">+ เพิ่มพนักงาน</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">รหัส</th>
+                                <th style="width: 30%;">ชื่อ-นามสกุล</th>
+                                <th style="width: 20%;">Username</th>
+                                <th style="width: 20%;">ตำแหน่ง</th>
+                                <th style="width: 15%;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table"></tbody>
+                    </table>
+                </div>
+
+                <button class="btn-danger" onclick="resetDatabase()">รีเซ็ตฐานข้อมูลทั้งหมดเป็นค่าเริ่มต้น</button>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

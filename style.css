@@ -1,0 +1,533 @@
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary: #0f172a;       /* กรมท่าเข้ม (ทางการ) */
+    --primary-light: #1e293b;
+    --accent: #2563eb;        /* น้ำเงินองค์กร */
+    --accent-hover: #1d4ed8;
+    --bg-body: #f1f5f9;
+    --bg-card: #ffffff;
+    --border-color: #cbd5e1;
+    --text-main: #0f172a;     /* ปรับสีตัวอักษรให้เข้มขึ้น อ่านชัด */
+    --text-muted: #475569;
+    --success: #059669;
+    --danger: #dc2626;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Sarabun', Tahoma, sans-serif;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-size: 16px;          /* ขยายขนาดฟอนต์พื้นฐานให้อ่านง่าย */
+    line-height: 1.65;        /* เพิ่มระยะห่างบรรทัดไม่ให้สระซ้อนทับ */
+}
+/* Header แบบองค์กร */
+header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #ffffff;
+    padding: 24px 20px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+}
+
+header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+header p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+/* แถบเมนูนำทาง */
+.tabs {
+    display: flex;
+    justify-content: center;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-muted);
+    padding: 14px 22px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-radius: 0;
+}
+
+.tab-btn:hover {
+    color: var(--primary);
+    background-color: #f8fafc;
+}
+
+.tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+}
+
+/* โครงสร้างหลัก */
+main {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 0 0 18px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--primary-light);
+    margin: 0 0 14px 0;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+}
+
+@media (max-width: 820px) {
+    .grid-2 { grid-template-columns: 1fr; }
+}
+
+.card {
+    background: var(--bg-card);
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    margin-bottom: 22px;
+}
+
+/* กริดสินค้าหน้า POS */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 12px;
+}
+
+.product-item {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.product-item:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+    transform: translateY(-2px);
+}
+
+.product-item h4 {
+    margin: 0 0 6px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.product-item p {
+    margin: 2px 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* =========================================================
+   ระบบข้อความยาวเกินช่อง: แสดง ... และเลื่อนเมื่อเอาเมาส์ไปจ่อ
+   ========================================================= */
+.marquee-wrap {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+.marquee-text {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}
+
+/* เมื่อเอาเมาส์ชี้ที่การ์ดสินค้า หรือเซลล์ตาราง ให้ข้อความเลื่อน */
+.product-item:hover .marquee-text.is-overflow,
+td:hover .marquee-text.is-overflow,
+.marquee-wrap:hover .marquee-text.is-overflow {
+    max-width: none;
+    text-overflow: clip;
+    animation: scrollText 5s linear infinite alternate;
+}
+
+@keyframes scrollText {
+    0%, 15% { transform: translateX(0); }
+    85%, 100% { transform: translateX(var(--scroll-dist, -40%)); }
+}
+
+/* ตารางข้อมูลแบบทางการ */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    table-layout: fixed; /* บังคับความกว้างคอลัมน์เพื่อให้ข้อความยาวตัดคำได้ */
+}
+
+th, td {
+    border-bottom: 1px solid var(--border-color);
+    padding: 11px 10px;
+    text-align: left;
+    font-size: 0.9rem;
+    overflow: hidden;
+}
+
+th {
+    background-color: #f8fafc;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* ฟอร์มและปุ่ม */
+.form-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.form-row input, .form-row select {
+    flex: 1;
+    min-width: 150px;
+}
+
+.form-group {
+    margin: 14px 0;
+}
+
+.form-group label {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+input, select {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    background-color: #ffffff;
+    transition: border-color 0.2s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-group input {
+    width: 100%;
+    margin-top: 6px;
+}
+
+button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+button:active {
+    transform: scale(0.99);
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+    font-size: 0.98rem;
+    padding: 12px;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #047857; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-sm { padding: 4px 9px; font-size: 0.78rem; background: #fee2e2; color: var(--danger); }
+.btn-sm:hover { background: var(--danger); color: white; }
+
+/* กล่องสรุปยอดและใบเสร็จ */
+.summary-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+}
+
+.summary-box p {
+    margin: 4px 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+}
+
+.summary-box h3 {
+    margin: 8px 0 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+}
+
+.receipt {
+    background: #fffbeb;
+    border: 1px dashed #d97706;
+    border-radius: 6px;
+    padding: 16px;
+    margin-top: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    white-space: pre-line;
+    color: #1e293b;
+}
+
+.hidden { display: none; }
+
+/* ป้ายสถานะ */
+.badge-ok {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.badge-low {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+/* การ์ดสถิติหน้ารายงาน */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+@media (max-width: 680px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.stat-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.stat-card p {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+/* =========================================================
+   ส่วนเสริมสำหรับระบบล็อกอินและแถบข้อมูลพนักงาน
+   ========================================================= */
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+}
+
+.login-overlay.hidden {
+    display: none;
+}
+
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 28px;
+    border-radius: 12px;
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+    border-top: 4px solid var(--accent);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.login-header h2 {
+    border: none;
+    padding: 0;
+    margin: 0 0 6px 0;
+    font-size: 1.3rem;
+}
+
+.login-header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.error-text {
+    color: var(--danger);
+    font-size: 0.85rem;
+    margin: -6px 0 12px 0;
+    text-align: center;
+    font-weight: 500;
+}
+
+.demo-accounts {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.demo-accounts ul {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+}
+
+.demo-accounts code {
+    background: #e2e8f0;
+    color: var(--primary);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+/* แถบผู้ใช้งานบน Header */
+.header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    flex-wrap: wrap;
+}
+
+.user-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+.user-info span {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.user-info small {
+    font-size: 0.75rem;
+    color: #93c5fd;
+}
+
+.btn-logout {
+    background: rgba(220, 38, 38, 0.85);
+    color: #ffffff;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+}
+
+.btn-logout:hover {
+    background: #dc2626;
+}
